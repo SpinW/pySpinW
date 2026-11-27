@@ -284,21 +284,24 @@ $=\frac{1}{16}((A_a A_p - B_a\cdot B_p) \delta_{ij} + B_{a,i}B_{p,j} +B_{a,j}B_{
 
 We can then substitute in for $A$ and $B$
 
-$=\frac{1}{16}(((1+|\vec{p}_a|^2) (1+|\vec{p}_p|^2) - 4 p_a\cdot p_p) \delta_{ij}$ 
-$+ 4 p_{a,i}p_{p,j} + 4 p_{a,j}p_{p,i} $
-$+ 2i((1+|\vec{p}_p|^2)  p_{a,k} - (1+|\vec{p}_a|^2) p_{p,k})\epsilon_{ijk})$
+$=\frac{1}{16}(((1+|\vec{p}_a|^2) (1+|\vec{p}_p|^2) - 4 \vec p_a\cdot \vec p_p) \delta_{ij}$ 
+$+ 4 \vec p_{a,i}\vec p_{p,j} + 4 \vec p_{a,j}\vec p_{p,i} $
+$+ 2i((1+|\vec{p}_p|^2)  \vec p_{a,k} - (1+|\vec{p}_a|^2) \vec p_{p,k})\epsilon_{ijk})$
 
 Giving a final value of
 
-$Z_{ij} =\left[\frac{1}{16}(1+|\vec{p}_a|^2) (1+|\vec{p}_p|^2) - \frac{1}{4} p_a\cdot p_p\right] \delta_{ij}$ 
-$+ \frac{1}{4} \left(p_{a,i}p_{p,j} + p_{a,j}p_{p,i} \right)$
-$+ \frac{1}{8} i \epsilon_{ijk} ((1+|\vec{p}_p|^2)  p_{a,k} - (1+|\vec{p}_a|^2) p_{p,k}))$
+$Z_{ij} =\left[\frac{1}{16}(1+|\vec{p}_a|^2) (1+|\vec{p}_p|^2) - \frac{1}{4} \vec p_a\cdot \vec p_p\right] \delta_{ij}$ 
+$+ \frac{1}{4} \left(\vec p_{a,i}\vec p_{p,j} + \vec p_{a,j}\vec p_{p,i} \right)$
+$+ \frac{1}{8} i \epsilon_{ijk} ((1+|\vec{p}_p|^2)  \vec p_{a,k} - (1+|\vec{p}_a|^2) \vec p_{p,k}))$
 
 Note that if the polarisers are perfect, we get
 
-$Z_{ij} =\frac{1}{4}((1 - p_a\cdot p_p) \delta_{ij}$ 
-$+ p_{a,i}p_{p,j} + p_{a,j}p_{p,i} $
-$+ i (p_{a,k} - p_{p,k})\epsilon_{ijk} )$
+$Z_{ij} =\frac{1}{4}((1 - \vec p_a\cdot \vec p_p) \delta_{ij}$ 
+$+ \vec p_{a,i}\vec p_{p,j} + \vec p_{a,j}\vec p_{p,i} $
+$+ i (\vec p_{a,k} - \vec p_{p,k})\epsilon_{ijk} )$
+
+Blume-Maleyev Coordinates
+=========================
 
 
 
