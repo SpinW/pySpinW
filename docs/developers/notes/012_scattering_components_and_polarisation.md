@@ -147,7 +147,7 @@ Next we'll work through the mathematics of polarising elements, demonstrating ho
 
 A polarising element in the density matrix formalism has the form
 
-$\Pi(\vec a) = \frac{1}{2} \left( \mathbf I + \vec{a} \cdot \mathbf \sigma \right)$ 
+$\Pi(\vec a) = \frac{\mathbf I + \vec{a} \cdot \mathbf \sigma}{1 + |\vec a|}$ 
 
 and we can apply this as matrix to a state to get a new polarisation. For example,
 a polariser in $z$ would have a $\Pi$ matrix of
@@ -231,9 +231,9 @@ $Z_{ij} = \frac{1}{2}\mathrm{Tr}(\Pi_a^2 \sigma_i \Pi_p^2 \sigma_j)$
 
 The $\Pi^2$ operators can be expanded as
 
-$\Pi^2 = \frac{1}{4} \left( \mathbf I + \vec{a} \cdot \mathbf \sigma \right)^2$
+$\Pi^2 = \frac{1}{(1+|\vec a|)^2} \left( \mathbf I + \vec{a} \cdot \mathbf \sigma \right)^2$
 
-$=\frac{1}{4}(\mathbf I + 2\vec{a}\cdot\sigma + (\vec{a}\cdot\sigma)(\vec{a}\cdot\sigma))$
+$=\frac{1}{(1+|\vec a|)^2}(\mathbf I + 2\vec{a}\cdot\sigma + (\vec{a}\cdot\sigma)(\vec{a}\cdot\sigma))$
 
 We can then use the following rule
 
@@ -243,22 +243,22 @@ to simplify the last term, note that $A\times A=0$
 
 giving
 
-$\Pi^2=\frac{1}{4}((1 + |\vec{a}|^2)\mathbf I + 2\vec{a}\cdot\sigma)$
+$\Pi^2=\frac{1}{(1+|\vec a|)^2}((1 + |\vec{a}|^2)\mathbf I + 2\vec{a}\cdot\sigma)$
 
 Note: if the polariser is perfect, i.e. $|\vec{a}|=1$, then $\Pi$ is idempotent as $\Pi^2=\Pi$.
 
 For the purposes of simplification, it makes sense to introduce $e_i$ as basis vectors when dealing with the $\sigma_i$
 terms. Substituting in for the $\Pi^2$, we get
 
-$Z_{ij} = \frac{1}{32}\mathrm{Tr} ((1 + |\vec{p_a}|^2)\mathbf I + 2\vec{p_a}\cdot\sigma) (e_i\cdot \sigma) (1 + |\vec{p_p}|^2)\mathbf I + 2\vec{p_p}\cdot\sigma) (e_j \cdot \sigma))$
+$Z_{ij} = \frac{1}{2(1+|\vec p_p|)^2(1+|\vec p_a|)^2}\mathrm{Tr} ((1 + |\vec{p_a}|^2)\mathbf I + 2\vec{p_a}\cdot\sigma) (e_i\cdot \sigma) (1 + |\vec{p_p}|^2)\mathbf I + 2\vec{p_p}\cdot\sigma) (e_j \cdot \sigma))$
 
 Letting $A_i=1+|\vec{p}_i|^2$ and $B_i = 2\vec{p}_i$ to make things easier
 
-$Z_{ij} = \frac{1}{32}\mathrm{Tr} (A_a\mathbf I + B_a\cdot\sigma) (e_i\cdot \sigma) (A_p\mathbf I + B_p\cdot\sigma) (e_j \cdot \sigma))$
+$Z_{ij} = \frac{1}{2(1+|\vec p_p|)^2(1+|\vec p_a|)^2} (A_a\mathbf I + B_a\cdot\sigma) (e_i\cdot \sigma) (A_p\mathbf I + B_p\cdot\sigma) (e_j \cdot \sigma))$
 
 we can foil this out to give
 
-$Z_{ij} = \frac{1}{32}\mathrm{Tr} (A_a A_p (e_i\cdot \sigma) (e_j\cdot \sigma)$
+$Z_{ij} = \frac{1}{2(1+|\vec p_p|)^2(1+|\vec p_a|)^2}\mathrm{Tr} (A_a A_p (e_i\cdot \sigma) (e_j\cdot \sigma)$
 $+ A_p (B_a \cdot \sigma) (e_i\cdot \sigma) (e_j\cdot \sigma)$
 $+ A_a (e_i\cdot \sigma) (B_p \cdot \sigma) (e_j\cdot \sigma)$
 $+ (B_a \cdot \sigma)(e_i\cdot \sigma) (B_p \cdot \sigma) (e_j\cdot \sigma))$
@@ -273,26 +273,58 @@ Four: $\mathrm{Tr}(\sigma_\alpha\sigma_\beta \sigma_\gamma\sigma_\delta) = 2\lef
 
 This will give us
 
-$Z_{ij} = \frac{1}{32} (2 A_a A_p \delta_{ij}$
+$Z_{ij} = \frac{1}{2(1+|\vec p_p|)^2(1+|\vec p_a|)^2} (2 A_a A_p \delta_{ij}$
 $+ 2i A_p B_{a, k} \epsilon_{kij}$
 $+ 2i A_a B_{p, k} \epsilon_{ikj}$
 $ + 2(B_{a,i}B_{p,j} +B_{a,j}B_{p,i} -(B_a \cdot B_p)\delta_{ij}))$
 
 some minor rearrangement and using $\epsilon_{kij} = \epsilon_{ijk}$ and $\epsilon_{ikj} = -\epsilon_{ijk}$
 
-$=\frac{1}{16}((A_a A_p - B_a\cdot B_p) \delta_{ij} + B_{a,i}B_{p,j} +B_{a,j}B_{p,i} + i(A_p B_{a,k} - A_a B_{p,k})\epsilon_{ijk})$
+$=\frac{1}{(1+|\vec p_p|)^2(1+|\vec p_a|)^2}((A_a A_p - B_a\cdot B_p) \delta_{ij} + B_{a,i}B_{p,j} +B_{a,j}B_{p,i} + i(A_p B_{a,k} - A_a B_{p,k})\epsilon_{ijk})$
 
-We can then substitute in for $A$ and $B$
+We can then substitute in for $A$ and $B$ to get a final value
 
-$=\frac{1}{16}(((1+|\vec{p}_a|^2) (1+|\vec{p}_p|^2) - 4 \vec p_a\cdot \vec p_p) \delta_{ij}$ 
-$+ 4 \vec p_{a,i}\vec p_{p,j} + 4 \vec p_{a,j}\vec p_{p,i} $
+$=\frac{1}{(1+|\vec p_p|)^2(1+|\vec p_a|)^2}(((1+|\vec{p}_a|^2) (1+|\vec{p}_p|^2) - 4 \vec p_a\cdot \vec p_p) \delta_{ij}$ 
+$+ 4 (\vec p_{a,i}\vec p_{p,j} + \vec p_{a,j}\vec p_{p,i}) $
 $+ 2i((1+|\vec{p}_p|^2)  \vec p_{a,k} - (1+|\vec{p}_a|^2) \vec p_{p,k})\epsilon_{ijk})$
 
-Giving a final value of
+Checking the Values
+===================
 
-$Z_{ij} =\left[\frac{1}{16}(1+|\vec{p}_a|^2) (1+|\vec{p}_p|^2) - \frac{1}{4} \vec p_a\cdot \vec p_p\right] \delta_{ij}$ 
-$+ \frac{1}{4} \left(\vec p_{a,i}\vec p_{p,j} + \vec p_{a,j}\vec p_{p,i} \right)$
-$+ \frac{1}{8} i \epsilon_{ijk} ((1+|\vec{p}_p|^2)  \vec p_{a,k} - (1+|\vec{p}_a|^2) \vec p_{p,k}))$
+Ideally, we would do some mathematical checks assuming no scattering the scattering term does nothing to the beam,
+that is
+
+$F = M \cdot \sigma = I$
+
+However, there is no solution to this as the components of $\sigma$ are orthogonal to $I$. 
+If there were nuclear scattering we could check this way, but we have derived equations without this term.
+
+
+No Polarisation
+---------------
+
+If $p_p = p_a = 0$ then most of these terms become zero, leaving only the first term, which leaves
+$Z_{ab} = \delta_{ab}$. We can consider a spherically symmetrical $S_{ab}$ matrix that results in
+unit intensity, i.e.
+
+$\sum_{ab} S_{ab} \delta_{ab} = 1$
+
+which means that $S_{ab} = \frac{1}{3} \delta_{ab}$.
+
+Half Polarisation
+-----------------
+
+If either the polariser or analyser vector is zero, and the other is of magnitude one,
+then all the terms go to zero except for the first and last terms.
+The two cases are very similar, we will take the case of the analyser vector being 0.
+
+$Z_{ab} = \frac{1}{2}\delta_{ab} - i \vec p_{p,k} \epsilon_{abk}$
+
+and in case above the overall intensity is $1/2$. In some cases, there
+will be a chiral contribution, but not in our example.
+
+Aligned and Antialigned
+-----------------------
 
 Note that if the polarisers are perfect, we get
 
@@ -300,9 +332,22 @@ $Z_{ij} =\frac{1}{4}((1 - \vec p_a\cdot \vec p_p) \delta_{ij}$
 $+ \vec p_{a,i}\vec p_{p,j} + \vec p_{a,j}\vec p_{p,i} $
 $+ i (\vec p_{a,k} - \vec p_{p,k})\epsilon_{ijk} )$
 
+If we pick $z$ as the direction of polarisation, then $p_p = (0,0,1)$ and $p_a = \pm p_p$ for aligned and 
+antialigned polarisers. This means there are no off-diagonal terms in $Z_{ab}$ and we will have
+
+$Z_{00} = Z_{11} = \frac{1}{4}(1 + 0 + 0 + 0) = \frac{1}{4}$
+
+$Z_{22} = \frac{1}{4}((1 \mp 1) + 1 + 1 + 0) = \frac{3 \mp 1}{4}$
+
+So
+
+$\frac{1}{3}(Z_{00} + Z_{11} + Z_{22}) = \frac{1}{12}(6 \mp 1)$
+
 Blume-Maleyev Coordinates
 =========================
 
+It looks like we can just select the components of the polarisation in the Blume-Maleyev
+coordinates by setting the polarisation vectors to the coordinate system's unit basis vectors.
 
 
 
