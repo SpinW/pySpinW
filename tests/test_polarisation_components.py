@@ -3,6 +3,7 @@ import pytest
 
 import pyspinw
 from pyspinw import *
+from pyspinw.components.polarisation import calculate_half_polarisation
 from pyspinw.polarisation import calculate_polarised_intensity
 from pyspinw.components.components import Mab, Sperp
 
@@ -92,7 +93,7 @@ def test_sperp_consistent(hamiltonian, path):
     assert np.allclose(sperp, np.array(intensities).T)
 
 
-
+to_inds = {"x": 0, "y": 1, "z": 2}
 @pytest.mark.parametrize("direction", ["x", "y", "z"])
 @pytest.mark.parametrize("hamiltonian, path", test_systems)
 def test_half_polarisation_consistent(hamiltonian, path, direction):
@@ -117,8 +118,11 @@ def test_half_polarisation_consistent(hamiltonian, path, direction):
         components=component,
         rlu_to_cart=rlu_to_cart).T
 
+    pa = 2*calculate_half_polarisation(sab, q_vectors, rlu_to_cart, [0,0,1])[to_inds[direction]]
+
+
     # IDE wont see this variable because we added it via globals()
-    pa = test_component(sab, q_vectors, rlu_to_cart, None)
+    # pa = test_component(sab, q_vectors, rlu_to_cart, None)
 
     print("original", original)
     print("new", pa)

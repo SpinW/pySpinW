@@ -41,7 +41,7 @@ def polarisation_tensor(polariser: ArrayLike, analyser: ArrayLike):
     # [i-axis, j-axis, q_point]
 
     # Term 1: 1/16 (1+pa^2)(1+pp^2) delta
-    term1 = (ap*aa).reshape(1,1,-1) * ((1/16) * np.eye(3).reshape(3,3,1))
+    term1 = (ap*aa/16).reshape(1,1,-1) * np.eye(3).reshape(3,3,1)
 
     # Term 2: -1/4 pa.pp delta
     term2 = np.sum(pp*pa, axis=0).reshape(1,1,-1) * (-0.25 * np.eye(3).reshape(3,3,1))
@@ -56,4 +56,80 @@ def polarisation_tensor(polariser: ArrayLike, analyser: ArrayLike):
     term5 = np.einsum("kn, ijk -> ijn", pre_epsilon, LEVI_CIVITA)
 
     # Return the sum of these
-    return term1 + term2 + term3 + term4 + term5
+    return 16*(term1 + term2 + term3 + term4 + term5)
+
+def calculate_m_components():
+    pass
+
+def calculate_half_polarisation(s_ab, q_vectors, rlu_to_cart, z_dir):
+    """
+
+
+    S_ab should be 3x3xMxN
+    q_vectors should be Nx3
+    rlu_to_cart should be 3x3
+    z_dir should be 3
+    """
+
+
+    #
+    # Calculate the BM frame
+    #
+
+    x = q_vectors @ rlu_to_cart
+    x /= np.sqrt(np.sum(x ** 2, axis=1)).reshape(-1, 1)
+
+    x_dir = q_vectors @ rlu_to_cart
+    x_dir /= np.sqrt(np.sum(x_dir ** 2, axis=1)).reshape(-1, 1)
+
+    y_dir = np.cross(z_dir, x_dir)  # Right handed
+    y_dir /= np.sqrt(np.sum(y_dir ** 2, axis=1)).reshape(-1, 1)
+
+    z_dir = np.tile(np.array(z_dir).reshape(1, 3), (q_vectors.shape[0], 1))
+
+    from_bm = np.array([x_dir, y_dir, z_dir])
+
+    # Move q index from middle to front for inverse
+    # then transpose the last two
+    from_bm = from_bm.transpose(1, 0, 2)
+    from_bm = from_bm.transpose(0, 2, 1)
+
+    to_bm = np.linalg.inv(from_bm)
+
+    # Move q index back to the end again
+    from_bm = from_bm.transpose(1, 2, 0)
+    to_bm = to_bm.transpose(1, 2, 0)
+
+    #
+    # Project S_ab in q direction, P S_ab P
+    #
+
+    eyes = np.tile(np.eye(3).reshape(3,3,1), (1,1,q_vectors.shape[0]))
+    pr = eyes - np.einsum("ni,nj->ijn", x, x) # I - xx^T, 3x3xN
+
+    s_perp = np.einsum("ain, ijmn, jbn -> abmn", pr, s_ab, pr)
+
+    #
+    # Calculate half-polarisation tensor for polariser in basis vectors in bm frame
+    # Just need to use the bm coordinates as the polariser arguments for the tensor???
+    #
+
+    # With either the polariser or analyser set to zero, the polarisation tensor becomes
+    #   z = 1/2 delta_ab +- i p_k epsilon_abk
+    # p_k are the vectors
+
+    # We will have z being a 3x3x3xN tensor, the first two being the contraction dimensions,
+    # the third being the component we want the half polarisation for, and N indexing point we're
+    # interested in
+
+    # New eyes matrix for the deltas
+    eyes = np.tile(0.5*np.eye(3).reshape(3,3,1,1), (1,1,3,q_vectors.shape[0]))
+
+    # bm matrix is 3x3xN
+    z = eyes + 1j*np.einsum("akn, ijk -> ijan",from_bm, LEVI_CIVITA)
+
+    # apply the polarisation tensor
+
+    polarisations = np.einsum("abmn, abkn -> kmn", s_perp, z)
+
+    return polarisations[0,:,:], polarisations[1,:,:], polarisations[2,:,:]
