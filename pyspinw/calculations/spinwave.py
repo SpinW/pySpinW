@@ -134,7 +134,7 @@ def _calc_q_independent(
     C = np.zeros((n_sites, n_sites), dtype=complex)
     for coupling in couplings:
         i, j = (coupling.index1, coupling.index2)
-        C[j, j] += magnitudes[j] * eta[i, :].T @ coupling.matrix @ eta[j, :]
+        C[i, i] += magnitudes[j] * eta[i, :].T @ coupling.matrix @ eta[j, :]
     # Adds a small delta to diagonal to ensure we don't have an exact degeneracies
     C -= np.diag(np.array(range(C.shape[0]))*1e-12)
 

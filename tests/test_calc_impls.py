@@ -23,6 +23,7 @@ from pyspinw.calculations.spinwave import spinwave_calculation as py_spinwave
 
 from examples.raw_calculations.ferromagnetic_chain import heisenberg_ferromagnet
 from examples.raw_calculations.ferromagnet_gtensor import ferromagnet_gtensor
+from examples.raw_calculations.antiferro_chain_nonequal import antiferro_chain_nonequal
 from examples.raw_calculations.antiferro_chain import antiferro_chain
 from examples.raw_calculations.antiferro_ef import antiferro_ef
 from examples.raw_calculations.kagome import kagome_ferromagnet
@@ -44,7 +45,7 @@ from examples.raw_calculations.square_antiferro_nonherm import square_antiferro_
                           square_antiferro_nonherm,
 #                          kagome_supercell,
                           ])
-def test_calc_impls(example):
+def test_calc_impls(example, rv=False):
     """Compare Rust and Python spinwave calculation implementations."""
     rs_energies, rs_sqw, _, _ = rs_spinwave(*example(classes=rs_classes))
     py_energies, py_sqw, _, _ = py_spinwave(*example(classes=py_classes))
@@ -56,3 +57,13 @@ def test_calc_impls(example):
     # remove very large values of intensity
     rs_sqw, py_sqw = (np.array(sqw)[np.where(np.array(sqw) < 100)] for sqw in [rs_sqw, py_sqw])
     np.testing.assert_allclose(np.sort(rs_sqw), np.sort(py_sqw), atol=1e-6, rtol=1.5e-3)
+    if rv:
+        return rs_energies, rs_sqw
+
+def test_antiferro_nonequal():
+    """Test for ferrimagnetic chain should do additional checks of intensity and energies"""
+    energies, sqw = test_calc_impls(antiferro_chain_nonequal, rv=True)
+    # Checks that lower energy mode has most intensity
+    idx = np.argsort(energies[1])
+    assert sqw[4+idx[2]] > sqw[4+idx[3]], "Intensity of lower energy mode should be larger"
+    np.testing.assert_allclose(np.sort(energies[25]), [-5.2, -4.4, 4.4, 5.2]) # See issue #296

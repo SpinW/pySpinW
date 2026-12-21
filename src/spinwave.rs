@@ -98,7 +98,7 @@ fn calc_q_independent(
     // create matrix C of Hamiltonian which is q-independent
     let mut C = Mat::<C64>::zeros(n_sites, n_sites);
     for c in couplings {
-        C[(c.index2, c.index2)] += spin_coefficients[(c.index2, c.index2)]
+        C[(c.index1, c.index1)] += spin_coefficients[(c.index2, c.index2)]
             * (etas[c.index1].transpose() * c.matrix.as_ref() * etas[c.index2]);
     }
     C *= 2.;

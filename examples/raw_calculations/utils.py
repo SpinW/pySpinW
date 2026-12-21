@@ -75,7 +75,7 @@ def run_example(
             )
 
     structure = example(classes=classes)
-    energies, sqw = spinwave_calculation(*structure)
+    energies, sqw, _, _ = spinwave_calculation(*structure)
 
     return structure, energies, sqw
 
