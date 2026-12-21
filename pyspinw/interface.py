@@ -87,7 +87,7 @@ def _check_positions_spins_shape(positions: ArrayLike,
             if spins.shape[0] != 3:
                 raise ValueError("Expected spin to have three components")
 
-            spins = spins.reshape(1,3,1)
+            spins = spins.reshape(1,1,3)
 
         case 2:
             if n_sites != spins.shape[0]:
