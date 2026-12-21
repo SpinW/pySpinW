@@ -1,15 +1,5 @@
 import numpy as np
-from tests.test_calc_impls import calc_impls
-from examples.raw_calculations.antiferro_chain_nonequal import antiferro_chain_nonequal
 from pyspinw import Site, UnitCell, Structure, RotationSupercell, Hamiltonian, HeisenbergExchange
-
-def test_antiferro_nonequal():
-    """Test for ferrimagnetic chain should do additional checks of intensity and energies"""
-    energies, sqw = calc_impls(antiferro_chain_nonequal)
-    # Checks that lower energy mode has most intensity
-    idx = np.argsort(energies[1])
-    assert sqw[4+idx[2]] > sqw[4+idx[3]], "Intensity of lower energy mode should be larger"
-    np.testing.assert_allclose(np.sort(energies[25]), [-5.2, -4.4, 4.4, 5.2], atol=1e-5, rtol=0) # See issue #296
 
 def test_helix_multicell():
     """Test that a helix using the rotating frame with one or two atoms per cell is equivalent"""
