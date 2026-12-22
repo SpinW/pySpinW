@@ -10,10 +10,13 @@ name = "rust"
 crate-type = ["cdylib"]
 
 [dependencies]
-pyo3 = {version="0.26", features=["num-complex"]}
-numpy = "0.26.0"
-faer = "0.23.1"
-faer-ext = {version="0.7.1", features=["numpy", "ndarray"]}
-num-complex = "0.4.6"
-rayon = "1.11.0"
+pyo3 = {version="0.30.1", features=["num-complex"]}
+numpy = "0.30.0"
+faer = "0.24.0"
+faer-ext = {version="0.8.0", features=["numpy", "ndarray"]}
+num-complex = "0.4.5"
+rayon = "1.12.0"
 indicatif = {version="*", features=["rayon"]}
+
+[patch.crates-io]
+faer-ext = { git = 'https://github.com/mducle/faer-ext.git' }

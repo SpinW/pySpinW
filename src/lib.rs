@@ -66,7 +66,7 @@ impl PartialEq for Coupling {
     }
 }
 
-#[pyclass(frozen)]
+#[pyclass(frozen, from_py_object)]
 #[derive(Clone)]
 pub struct MagneticField {
     vector: Col<C64>,
