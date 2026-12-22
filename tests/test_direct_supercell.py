@@ -84,6 +84,7 @@ def test_direct_supercell_spin_setting_correctness_by_expanding():
 
 
 rng = np.random.default_rng(2001)
+@pytest.mark.slow
 def test_direct_supercell_spins_are_optimisable():
     """ Checks the calculations of derivatives for optimisation are correct """
 

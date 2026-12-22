@@ -33,6 +33,7 @@ sites = [
     for g_tensor in g_tensors
 ]
 
+@pytest.mark.slow
 @pytest.mark.parametrize("sg", database.spacegroups, ids=labeller)
 @pytest.mark.parametrize("cell", [
     UnitCell(1,1,1),

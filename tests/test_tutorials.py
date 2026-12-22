@@ -13,6 +13,7 @@ import builtins
 
 sys.path.append(os.path.join(os.path.dirname(__file__), '..', 'examples', 'tutorials', 'tutorial_inputs'))
 
+@pytest.mark.slow
 @patch('matplotlib.pyplot.show', MagicMock())
 @patch('pyspinw.view', MagicMock())
 @pytest.mark.parametrize("tutorial",

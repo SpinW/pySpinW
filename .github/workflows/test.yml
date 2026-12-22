@@ -6,6 +6,15 @@ on:
   pull_request:
   workflow_dispatch:
 
+defaults:
+  run:
+    shell: bash -l {0}
+
+env:
+  MAIN_PYTHON_VERSION: &mainpy 3.13
+  OTHER_PYTHON_VERSION: &otherpy 3.11
+  NON_RUST_PY_VERSIONS: &nonrustpy 3.15
+
 jobs:
   # we only want to run tests if linting passes
   lint:
@@ -16,57 +25,47 @@ jobs:
     needs: [lint]
     strategy:
       matrix:
-        python-version: ["3.11", "3.13"]
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        python-version: [ *mainpy, *otherpy, *nonrustpy ]
+        os: [ubuntu-latest, windows-latest]
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v3
+      uses: actions/setup-python@v7
       with:
         python-version: ${{ matrix.python-version }}
-    - name: Set up python paths (POSIX)
-      run: |
-        export PYTHONPATH=pyspinw
-      if: matrix.os == 'ubuntu-latest' || matrix.os == 'macos-latest'
-    - name: Set up python paths (Windows)
-      run: |
-        set PYTHONPATH=pyspinw
-      if: matrix.os == 'windows-latest'
-    - name: Install GL Dependencies (Linux)
-      if: matrix.os == 'ubuntu-latest'
-      run: |
-        sudo apt update
-        sudo apt install libegl1
-    - name: Install dependencies
+    - &Install-deps
+      name: Install dependencies
       run: |
         python -m pip install --upgrade pip
-        pip install -r requirements.txt
         pip install -r requirements-test.txt
-      # Skip the tutorial generation on windows, doesn't matter as long as something will run it
-    - name: Run tests with pyTest (Windows)
-      if: matrix.os == 'windows-latest'
-      run: |
-        python -m pytest
-      # Need to make sure at least something runs the tutorial generation though, seems its mac
-    - name: Run tests with pyTest (MacOS)
-      if: matrix.os == 'macos-latest'
+        pip install -r requirements.txt
+        if [ "$RUNNER_OS" == "Linux" ]
+        then
+          sudo apt update
+          sudo apt install libegl1
+        fi
+        export PYTHONPATH=pyspinw
+    - name: Run tests with pyTest and coverage
       env:
-        QT_OPENGL: software
-        QT_LOGGING_RULES: "qt.qpa.gl=true"
+        PYVER: ${{ matrix.python-version }}
       run: |
-        python -m pytest
-    - name: Run tests with pyTest and coverage (Linux)
-      if: matrix.os == 'ubuntu-latest'
-      run: |
-        coverage run --source=pyspinw --omit="pyspinw/gui/*" -m pytest
-        echo "### Python Code Coverage: " $(coverage report | grep TOTAL | awk '{print $4}') > coverage_report.md
-        echo "<details> <summary>Coverage Files Table</summary>" >> coverage_report.md
-        echo " " >> coverage_report.md
-        coverage report --format=markdown --skip-empty -m >> coverage_report.md
-        echo "</details>" >> coverage_report.md
+        if [ "$PYVER" == "$MAIN_PYTHON_VERSION" ]
+        then
+          coverage run --source=pyspinw --omit="pyspinw/gui/*" -m pytest -m "not tutorial_generation"
+          if [ "$RUNNER_OS" == "Linux" ]
+          then
+            echo "### Python Code Coverage: " $(coverage report | grep TOTAL | awk '{print $4}') > coverage_report.md
+            echo "<details> <summary>Coverage Files Table</summary>" >> coverage_report.md
+            echo " " >> coverage_report.md
+            coverage report --format=markdown --skip-empty -m >> coverage_report.md
+            echo "</details>" >> coverage_report.md
+          fi
+        else
+          python -m pytest -m "not slow and not tutorial_generation"
+        fi
     - name: Create Coverage PR Comment
       uses: marocchino/sticky-pull-request-comment@v2
-      if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12' && github.event_name == 'pull_request'
+      if: matrix.os == 'ubuntu-latest' && matrix.python-version == env.MAIN_PYTHON_VERSION && github.event_name == 'pull_request'
       continue-on-error: true
       with:
         recreate: true
@@ -77,30 +76,37 @@ jobs:
     needs: [lint]
     strategy:
       matrix:
-        python-version: ["3.11", "3.13"]
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        python-version: [ *mainpy, *otherpy ]
+        os: [ubuntu-latest, windows-latest]
     steps:
-    - uses: actions/checkout@v4
-    - name: Install GL Dependencies (Linux)
-      if: matrix.os == 'ubuntu-latest'
-      run: |
-        sudo apt update
-        sudo apt install libegl1
+    - uses: actions/checkout@v7
     - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v3
+      uses: actions/setup-python@v7
       with:
         python-version: ${{ matrix.python-version }}
     - name: Set up Rust toolchain
       uses: dtolnay/rust-toolchain@stable
-    - name: Install package and dependencies
-      run: |
-        python -m pip install --upgrade pip
-        pip install -r requirements-test.txt
-        pip install -r requirements.txt
-        pip install -e . -v
+    - *Install-deps
     - name: Run tests with pytest
       run: |
+        pip install -e . -v
         # `pytest -m rust` only runs tests decorated @pytest.mark.rust
         # `--runxfail` means 'expect xfail tests to pass' - the Rust tests
         # are set to xfail if the Rust module is not available
         python -m pytest --runxfail -m rust 
+
+  # Have only one MacOS job because of lack of github runners, only run it when rust compiles on Win/Linux
+  macos:
+    runs-on: macos-latest
+    needs: [lint, rust]
+    steps:
+    - uses: actions/checkout@v7
+    - uses: actions/setup-python@v7
+      with:
+        python-version: *mainpy
+    - uses: dtolnay/rust-toolchain@stable
+    - name: Run all tests with pyTest (inc. Rust)
+      run: |
+        $pythonLocation/bin/python -m pip install -r requirements-test.txt
+        $pythonLocation/bin/python -m pip install -e . -v
+        $pythonLocation/bin/python -m pytest --runxfail -m "not slow and not tutorial_generation"
