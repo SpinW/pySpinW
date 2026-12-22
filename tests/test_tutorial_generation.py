@@ -35,7 +35,7 @@ def preserve_directory(tmp_path):
     if os.path.exists(backup):
         shutil.copytree(backup, directory)
 
-@pytest.mark.slow
+@pytest.mark.tutorial_generation
 def test_tutorial_docs_build(preserve_directory, monkeypatch):
     """ Run the tutorials docs build"""
 

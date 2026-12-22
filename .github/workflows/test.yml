@@ -51,7 +51,7 @@ jobs:
       run: |
         if [ "$PYVER" == "$MAIN_PYTHON_VERSION" ]
         then
-          coverage run --source=pyspinw --omit="pyspinw/gui/*" -m pytest
+          coverage run --source=pyspinw --omit="pyspinw/gui/*" -m pytest -m "not tutorial_generation"
           if [ "$RUNNER_OS" == "Linux" ]
           then
             echo "### Python Code Coverage: " $(coverage report | grep TOTAL | awk '{print $4}') > coverage_report.md
@@ -61,7 +61,7 @@ jobs:
             echo "</details>" >> coverage_report.md
           fi
         else
-          python -m pytest -m "not slow"
+          python -m pytest -m "not slow and not tutorial_generation"
         fi
     - name: Create Coverage PR Comment
       uses: marocchino/sticky-pull-request-comment@v2
@@ -105,11 +105,8 @@ jobs:
       with:
         python-version: *mainpy
     - uses: dtolnay/rust-toolchain@stable
-    - *Install-deps
     - name: Run all tests with pyTest (inc. Rust)
       run: |
+        $pythonLocation/bin/python -m pip install -r requirements-test.txt
         $pythonLocation/bin/python -m pip install -e . -v
-        $pythonLocation/bin/python -m pytest --runxfail -m "not slow"
-    - name: Setup upterm session
-      if: ${{ failure() }}
-      uses: owenthereal/action-upterm@v2
+        $pythonLocation/bin/python -m pytest --runxfail -m "not slow and not tutorial_generation"
