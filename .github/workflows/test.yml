@@ -28,7 +28,7 @@ jobs:
         python-version: [ *mainpy, *otherpy, *nonrustpy ]
         os: [ubuntu-latest, windows-latest]
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     - name: Set up Python ${{ matrix.python-version }}
       uses: actions/setup-python@v7
       with:
@@ -48,11 +48,18 @@ jobs:
     - name: Run tests with pyTest (Windows)
       if: matrix.os == 'windows-latest'
       run: |
-        python -m pytest
+        python -m pytest -m "not symmetry"
     - name: Run tests with pyTest and coverage (Linux)
       if: matrix.os == 'ubuntu-latest'
-      run: |        
-        coverage run --source=pyspinw --omit="pyspinw/gui/*" -m pytest
+      env:
+        PYVER: ${{ matrix.python-version }}
+      run: |
+        if [ "$PYVER" == "$MAIN_PYTHON_VERSION" ]
+        then
+          coverage run --source=pyspinw --omit="pyspinw/gui/*" -m pytest -m "not symmetry"
+        else
+          coverage run --source=pyspinw --omit="pyspinw/gui/*" -m pytest
+        fi
         echo "### Python Code Coverage: " $(coverage report | grep TOTAL | awk '{print $4}') > coverage_report.md
         echo "<details> <summary>Coverage Files Table</summary>" >> coverage_report.md
         echo " " >> coverage_report.md
@@ -74,7 +81,7 @@ jobs:
         python-version: [ *mainpy, *otherpy ]
         os: [ubuntu-latest, windows-latest]
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     - name: Set up Python ${{ matrix.python-version }}
       uses: actions/setup-python@v7
       with:
@@ -95,8 +102,8 @@ jobs:
     runs-on: macos-latest
     needs: [lint, rust]
     steps:
-    - uses: actions/checkout@v4
-    - uses: actions/setup-python@v7
+    - uses: actions/checkout@v7
+    - uses: actions/setup-python@v6
       with:
         python-version: *mainpy
     - uses: dtolnay/rust-toolchain@stable
@@ -104,4 +111,4 @@ jobs:
     - name: Run all tests with pyTest (inc. Rust)
       run: |
         pip install -e . -v
-        python -m pytest --runxfail
+        python -m pytest --runxfail -m "not symmetry"
