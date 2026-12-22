@@ -20,6 +20,7 @@ anisotropies = axis_anisotropies(sites, 0.2)
 hamiltonian = Hamiltonian(sites, exchanges, anisotropies)
 
 hamiltonian.print_summary()
+view(hamiltonian)
 
 path = Path([[0,0,0], [1,1,0]], n_points_per_segment=401)
 
