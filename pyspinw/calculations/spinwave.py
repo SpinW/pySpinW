@@ -134,7 +134,7 @@ def _calc_q_independent(
     C = np.zeros((n_sites, n_sites), dtype=complex)
     for coupling in couplings:
         i, j = (coupling.index1, coupling.index2)
-        C[j, j] += magnitudes[j] * eta[i, :].T @ coupling.matrix @ eta[j, :]
+        C[i, i] += magnitudes[j] * eta[i, :].T @ coupling.matrix @ eta[j, :]
     # Adds a small delta to diagonal to ensure we don't have an exact degeneracies
     C -= np.diag(np.array(range(C.shape[0]))*1e-12)
 
@@ -542,7 +542,11 @@ def _calc_chunk_spinwave(
 
     if rotating_frame is not None:
         nmat, R1, nxn, km = tuple(rotating_frame)
+        # Need to preserve the q-vectors for the phase factor in the rotating frame. See gh issue #297
+        q_phase = np.vstack([q_vectors, q_vectors, q_vectors])
         q_vectors = np.vstack([q_vectors-km, q_vectors, q_vectors+km])
+    else:
+        q_phase = q_vectors
 
     sabs = np.empty((3, 3, 2*n_sites, q_vectors.shape[0]), dtype=complex)
     if save_wavefunctions:
@@ -566,7 +570,7 @@ def _calc_chunk_spinwave(
         ## calculate block matrices [ Y Z ; V W ] for S'^alpha,beta
         # here we calc only phase factor matrix where `phase_factors_matrix[i,j] = exp(i q (r_i - r_j))`
         # the other parts are q-indenpedent and pre-calculated as sab_blocks
-        phase_factors = np.array([np.exp(2j * np.pi * (q @ pos)) for pos in positions])
+        phase_factors = np.array([np.exp(2j * np.pi * (q_phase[ii] @ pos)) for pos in positions])
         phase_factors_matrix = np.outer(phase_factors, np.conj(phase_factors))
 
         coefficients = 2 * spin_coefficients * phase_factors_matrix
@@ -590,9 +594,9 @@ def _calc_chunk_spinwave(
 
         # Apply the rotation transformation (eq 40)
         nq = int(q_vectors.shape[0] / 3)
-        sabs = np.concatenate([np.einsum("ijkl,jm->imkl", sabs[:,:,:,:nq], R1.conj()),
-                               np.einsum("ijkl,jm->imkl", sabs[:,:,:,nq:2*nq], nxn),
-                               np.einsum("ijkl,jm->imkl", sabs[:,:,:,2*nq:], R1)], axis=2)
+        sabs = np.concatenate([np.einsum("jikl,jm->imkl", sabs[:,:,:,:nq], R1.conj()),
+                               np.einsum("jikl,jm->imkl", sabs[:,:,:,nq:2*nq], nxn),
+                               np.einsum("jikl,jm->imkl", sabs[:,:,:,2*nq:], R1)], axis=2)
 
         energies = [np.hstack([energies[i], energies[nq+i], energies[2*nq+i]]) for i in range(nq)]
 

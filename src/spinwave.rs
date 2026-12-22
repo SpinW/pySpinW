@@ -98,7 +98,7 @@ fn calc_q_independent(
     // create matrix C of Hamiltonian which is q-independent
     let mut C = Mat::<C64>::zeros(n_sites, n_sites);
     for c in couplings {
-        C[(c.index2, c.index2)] += spin_coefficients[(c.index2, c.index2)]
+        C[(c.index1, c.index1)] += spin_coefficients[(c.index2, c.index2)]
             * (etas[c.index1].transpose() * c.matrix.as_ref() * etas[c.index2]);
     }
     C *= 2.;
@@ -545,6 +545,7 @@ fn spinwave_single_q(
 ) -> SpinwaveResult {
     let sab_blocks = &q_independent_components.sab_blocks;
     let spin_coefficients = &q_independent_components.spin_coefficients;
+    let q_phase = q.clone();
 
     if let Some(rotcomp) = rotating_components {
         q += tri_id * rotcomp.km.as_ref();
@@ -570,7 +571,7 @@ fn spinwave_single_q(
     let phase_factors = Col::<C64>::from_iter(
         positions
             .iter()
-            .map(|r_i| (J2PI * (q.transpose() * r_i)).exp()),
+            .map(|r_i| (J2PI * (q_phase.transpose() * r_i)).exp()),
     );
     let phase_factors_matrix = phase_factors.clone() * phase_factors.adjoint();
 
