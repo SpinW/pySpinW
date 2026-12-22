@@ -12,8 +12,8 @@ defaults:
 
 env:
   MAIN_PYTHON_VERSION: &mainpy 3.13
-  OTHER_PYTHON_VERSION: &otherpy 3.11
-  NON_RUST_PY_VERSIONS: &nonrustpy 3.15
+  MIN_PYTHON_VERSION: &minpy 3.11
+  MAX_PYTHON_VERSION: &maxpy 3.15
 
 jobs:
   # we only want to run tests if linting passes
@@ -25,7 +25,7 @@ jobs:
     needs: [lint]
     strategy:
       matrix:
-        python-version: [ *mainpy, *otherpy, *nonrustpy ]
+        python-version: [ *mainpy, *minpy, *maxpy ]
         os: [ubuntu-latest, windows-latest]
     steps:
     - uses: actions/checkout@v7
@@ -76,7 +76,7 @@ jobs:
     needs: [lint]
     strategy:
       matrix:
-        python-version: [ *mainpy, *otherpy ]
+        python-version: [ *mainpy, *minpy, *maxpy ]
         os: [ubuntu-latest, windows-latest]
     steps:
     - uses: actions/checkout@v7
