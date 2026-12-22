@@ -48,7 +48,12 @@ jobs:
     - name: Run tests with pyTest (Windows)
       if: matrix.os == 'windows-latest'
       run: |
-        python -m pytest -m "not symmetry"
+        if [ "$PYVER" == "$MAIN_PYTHON_VERSION" ]
+        then
+          python -m pytest
+        else
+          python -m pytest -m "not slow"
+        fi
     - name: Run tests with pyTest and coverage (Linux)
       if: matrix.os == 'ubuntu-latest'
       env:
@@ -56,9 +61,9 @@ jobs:
       run: |
         if [ "$PYVER" == "$MAIN_PYTHON_VERSION" ]
         then
-          coverage run --source=pyspinw --omit="pyspinw/gui/*" -m pytest -m "not symmetry"
-        else
           coverage run --source=pyspinw --omit="pyspinw/gui/*" -m pytest
+        else
+          coverage run --source=pyspinw --omit="pyspinw/gui/*" -m pytest -m "not slow"
         fi
         echo "### Python Code Coverage: " $(coverage report | grep TOTAL | awk '{print $4}') > coverage_report.md
         echo "<details> <summary>Coverage Files Table</summary>" >> coverage_report.md
@@ -103,12 +108,12 @@ jobs:
     needs: [lint, rust]
     steps:
     - uses: actions/checkout@v7
-    - uses: actions/setup-python@v6
-      with:
-        python-version: *mainpy
     - uses: dtolnay/rust-toolchain@stable
     - *Install-deps
+    - uses: actions/setup-python@v7
+      with:
+        python-version: *mainpy
     - name: Run all tests with pyTest (inc. Rust)
       run: |
         pip install -e . -v
-        python -m pytest --runxfail -m "not symmetry"
+        python -m pytest --runxfail -m "not slow"

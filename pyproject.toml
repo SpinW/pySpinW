@@ -78,5 +78,5 @@ ignore = ["D105",  # Missing docstring in magic method (we know what magic metho
 [tool.pytest.ini_options]
 markers = [
     "rust: marks tests that require the compiled Rust code",
-    "symmetry: marks long running tests of symmetry",
+    "slow: marks long running tests",
 ]

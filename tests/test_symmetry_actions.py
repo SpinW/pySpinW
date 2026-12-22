@@ -18,6 +18,7 @@ qs = np.concatenate((
     qz.reshape(-1, 1)), axis=1)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("hamiltonian", heisenberg_cases + diagonal_cases)
 def test_tests_for_symmetry_filled(hamiltonian):
     """ This makes sure the tests we have should fail if things are wrong.
@@ -44,6 +45,7 @@ def test_tests_for_symmetry_filled(hamiltonian):
     assert not all_not_failing, "A good test Hamiltonian should not be symmetry invariant"
 
 
+@pytest.mark.slow
 @pytest.mark.skip(reason="It's unclear whether this test is correctly specified.")
 @pytest.mark.parametrize("hamiltonian", heisenberg_cases)
 def test_hamiltonian_symmetry_operations_apply_correctly(hamiltonian):
@@ -86,6 +88,7 @@ def sort_energies(energies: list[np.ndarray]):
     """ Sort energies """
     return [np.sort(energy) for energy in energies]
 
+@pytest.mark.slow
 @pytest.mark.parametrize("hamiltonian", heisenberg_cases + diagonal_cases)
 def test_symmetry_filled_symmetric_exchange_cases(hamiltonian):
 
@@ -115,6 +118,7 @@ def test_symmetry_filled_symmetric_exchange_cases(hamiltonian):
         assert close, f"Failed on operation {op}"
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("hamiltonian", heisenberg_cases)
 def test_fill_symmetry_makes_heisenbergs_from_heisenbergs(hamiltonian):
 
